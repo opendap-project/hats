@@ -46,68 +46,68 @@ repos:
         pass_filenames: false
         files: ^standard/(interfaces/|tools/|tests/|docs/specs/interface-v2\.md$)
       - id: requirements-current-standard
-        name: standard requirements README rendered (odapkit req render --check)
-        entry: odapkit req render standard/docs/requirements/requirements.toml --check
+        name: standard requirements README rendered (odw req render --check)
+        entry: odw req render standard/docs/requirements/requirements.toml --check
         language: system
         pass_filenames: false
         files: ^standard/docs/requirements/
       - id: requirements-current-radio
-        name: radio requirements README rendered (odapkit req render --check)
-        entry: odapkit req render radio/docs/requirements/requirements.toml --check
+        name: radio requirements README rendered (odw req render --check)
+        entry: odw req render radio/docs/requirements/requirements.toml --check
         language: system
         pass_filenames: false
         files: ^radio/docs/requirements/
       - id: requirements-current-camera
-        name: camera requirements README rendered (odapkit req render --check)
-        entry: odapkit req render camera/docs/requirements/requirements.toml --check
+        name: camera requirements README rendered (odw req render --check)
+        entry: odw req render camera/docs/requirements/requirements.toml --check
         language: system
         pass_filenames: false
         files: ^camera/docs/requirements/
       - id: requirements-current-outdoor
-        name: outdoor requirements README rendered (odapkit req render --check)
-        entry: odapkit req render outdoor/docs/requirements/requirements.toml --check
+        name: outdoor requirements README rendered (odw req render --check)
+        entry: odw req render outdoor/docs/requirements/requirements.toml --check
         language: system
         pass_filenames: false
         files: ^outdoor/docs/requirements/
       - id: requirements-current-hub
-        name: concepts/hub requirements README rendered (odapkit req render --check)
-        entry: odapkit req render concepts/hub/docs/requirements/requirements.toml --check
+        name: concepts/hub requirements README rendered (odw req render --check)
+        entry: odw req render concepts/hub/docs/requirements/requirements.toml --check
         language: system
         pass_filenames: false
         files: ^concepts/hub/docs/requirements/
       - id: requirements-current-nas
-        name: concepts/nas requirements README rendered (odapkit req render --check)
-        entry: odapkit req render concepts/nas/docs/requirements/requirements.toml --check
+        name: concepts/nas requirements README rendered (odw req render --check)
+        entry: odw req render concepts/nas/docs/requirements/requirements.toml --check
         language: system
         pass_filenames: false
         files: ^concepts/nas/docs/requirements/
       - id: requirements-current-oscilloscope
-        name: concepts/oscilloscope requirements README rendered (odapkit req render --check)
-        entry: odapkit req render concepts/oscilloscope/docs/requirements/requirements.toml --check
+        name: concepts/oscilloscope requirements README rendered (odw req render --check)
+        entry: odw req render concepts/oscilloscope/docs/requirements/requirements.toml --check
         language: system
         pass_filenames: false
         files: ^concepts/oscilloscope/docs/requirements/
       - id: requirements-current-powerbank
-        name: concepts/powerbank requirements README rendered (odapkit req render --check)
-        entry: odapkit req render concepts/powerbank/docs/requirements/requirements.toml --check
+        name: concepts/powerbank requirements README rendered (odw req render --check)
+        entry: odw req render concepts/powerbank/docs/requirements/requirements.toml --check
         language: system
         pass_filenames: false
         files: ^concepts/powerbank/docs/requirements/
       - id: requirements-current-recorder
-        name: concepts/recorder requirements README rendered (odapkit req render --check)
-        entry: odapkit req render concepts/recorder/docs/requirements/requirements.toml --check
+        name: concepts/recorder requirements README rendered (odw req render --check)
+        entry: odw req render concepts/recorder/docs/requirements/requirements.toml --check
         language: system
         pass_filenames: false
         files: ^concepts/recorder/docs/requirements/
       - id: requirements-current-vna
-        name: concepts/vna requirements README rendered (odapkit req render --check)
-        entry: odapkit req render concepts/vna/docs/requirements/requirements.toml --check
+        name: concepts/vna requirements README rendered (odw req render --check)
+        entry: odw req render concepts/vna/docs/requirements/requirements.toml --check
         language: system
         pass_filenames: false
         files: ^concepts/vna/docs/requirements/
       - id: requirements-current-wired
-        name: concepts/wired requirements README rendered (odapkit req render --check)
-        entry: odapkit req render concepts/wired/docs/requirements/requirements.toml --check
+        name: concepts/wired requirements README rendered (odw req render --check)
+        entry: odw req render concepts/wired/docs/requirements/requirements.toml --check
         language: system
         pass_filenames: false
         files: ^concepts/wired/docs/requirements/

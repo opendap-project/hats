@@ -11,4 +11,4 @@ Contributor rules (English, confirmed information only, REUSE licensing, the `do
 ## Working here
 
 - Each folder has its own `CLAUDE.md` with its rules; read the one for the folder you change.
-- Requirements are edited in each folder's `docs/requirements/requirements.toml`; its README is rendered with `odapkit req render` and never edited by hand.
+- Requirements are edited in each folder's `docs/requirements/requirements.toml`; its README is rendered with `odw req render` and never edited by hand.
