@@ -193,7 +193,7 @@ def report(root, status, errs):
                 "message": "current" if ok else f"not current: run {FIX}"} for b, ok in status.items()]
     results += [{"id": e["code"], "rule": e["code"], "verdict": "fail", "message": e["message"]} for e in errs]
     return {"schema": "opendap.check-result/v1", "tool": {"name": "hat_interface"},
-            "subject": {"repo": "hat-standard", "path": str(SPEC)},
+            "subject": {"repo": "hats", "path": str("standard" / SPEC)},
             "generated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "results": results}
 
 
