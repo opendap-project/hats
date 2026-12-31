@@ -197,9 +197,9 @@ Layout rules:
 
 ### 9.2 From the device's board to the device-side piece
 
-How a device takes the port from its board to the device-side piece (a flat cable, a board-to-board connector, the piece on the board itself) is the device's own interface, not this standard's: it carries the contacts of §4 to the pogo field of §9.1, meets the contact ratings and margins of §5.1 on every contact it adds, keeps the high-speed pairs within the channel the coupon measures (§11), and puts the protection of §5.3 at the field. Each device publishes its contact map with its own data.
+How a device takes the port from its board to the device-side piece (a flat cable, a board-to-board connector, the piece on the board itself) is the device's own interface, not this standard's: it carries the contacts of §4 to the pogo field of §9.1, meets the contact ratings and margins of §5.1 on every contact it adds, keeps the high-speed pairs within the channel the coupon measures (§11), and puts the protection of §5.3 at the field. Each device publishes its contact map with its own data. Where that path mates connectors face to face (a header on a cable against a receptacle), each part sees the other mirrored, so the same contact numbers need not meet: the device's data also states how each connector is turned against the path and which contact meets which, and a device-side piece follows it.
 
-- **The T1:** a flat cable with a Hirose DF40C-50 at each end, its contact map and its power on the port in the [T1 HAT mount](https://github.com/opendap-project/t1/tree/main/interfaces/hat-mount) ([RFC 0025](https://github.com/opendap-project/rfcs/blob/main/text/0025-the-t1-hat-mount-as-a-t1-interface.md)).
+- **The T1:** a flat cable with a Hirose DF40C-50 at each end, its contact map, its power on the port and the orientation of each receptacle (`[mating]`) in the [T1 HAT mount](https://github.com/opendap-project/t1/tree/main/interfaces/hat-mount) ([RFC 0025](https://github.com/opendap-project/rfcs/blob/main/text/0025-the-t1-hat-mount-as-a-t1-interface.md)).
 
 ## 10. Reference HATs on v2
 
