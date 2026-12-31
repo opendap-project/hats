@@ -1,5 +1,6 @@
 # The HAT interface v2 power data: contact ratings, contact margins and power roles.
-# Source of the §5.1 and §5.2 tables of docs/specs/interface-v2.md,
+# Source of the §5.1 and §5.2 tables of docs/specs/interface-v2.md (device-agnostic: a device's own path to the
+# device-side piece, such as the T1's flat cable, is that device's interface),
 # rendered with `python3 tools/hat_interface.py render`.
 schema = "opendap.hat-power/v1"
 interface = "hat-v2"
@@ -14,7 +15,6 @@ rating_a = 3.0
 rating_note = "either direction, at any negotiated voltage"
 fault_ceiling_a = 4.5
 pogo_contacts = 4
-t1_flat_cable_contacts = 15
 
 [[rail]]
 name = "GND"
@@ -24,8 +24,6 @@ rating_a = 3.0
 fault_ceiling_a = 4.5
 pogo_contacts = 4
 pogo_contacts_extra = "5 fence and guard"
-t1_flat_cable_contacts = 15
-t1_flat_cable_contacts_extra = "5 pair grounds"
 
 # Margin rule (board BRD-049): each contact at or below 70 % of its rating in continuous use,
 # and at or below 100 % at the fault ceiling, also with one contact open.
@@ -37,13 +35,6 @@ rating_note = "both parts"
 rails = "`VBUS` ×4, return ×4"
 contacts_per_rail = 4
 one_contact_open = true
-
-[[contact]]
-name = "DF40 (Hirose catalog 2020, p. 2)"
-rating_a = 0.3
-rails = "`VBUS` ×15, `GND` ×15"
-contacts_per_rail = 15
-one_contact_open = false
 
 [[role]]
 id = "sink"

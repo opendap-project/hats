@@ -81,15 +81,6 @@
           "pogo_contacts_extra": {
             "type": "string",
             "minLength": 1
-          },
-          "t1_flat_cable_contacts": {
-            "type": "integer",
-            "minimum": 1,
-            "description": "contacts on the T1's flat cable (DF40C-50), device-specific"
-          },
-          "t1_flat_cable_contacts_extra": {
-            "type": "string",
-            "minLength": 1
           }
         }
       }

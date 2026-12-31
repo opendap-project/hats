@@ -138,9 +138,8 @@ def power_ratings(power):
     for r in power["rail"]:
         rating = f"{num(r['rating_a'])} A" + (f" {r['rating_note']}" if "rating_note" in r else "")
         rows.append([f"`{r['name']}`" + (f" ({r['role']})" if "role" in r else ""), r.get("voltage", "—"), r["direction"], rating,
-                     f"{num(r['fault_ceiling_a'])} A", with_extra(r["pogo_contacts"], r.get("pogo_contacts_extra")),
-                     with_extra(r["t1_flat_cable_contacts"], r.get("t1_flat_cable_contacts_extra")) if "t1_flat_cable_contacts" in r else "—"])
-    header = ["Rail", "Voltage", "Direction", "Interface rating (continuous)", "Interface fault ceiling", "Pogo contacts", "DF40 contacts (T1)"]
+                     f"{num(r['fault_ceiling_a'])} A", with_extra(r["pogo_contacts"], r.get("pogo_contacts_extra"))])
+    header = ["Rail", "Voltage", "Direction", "Interface rating (continuous)", "Interface fault ceiling", "Pogo contacts"]
     return table(header, rows)
 
 

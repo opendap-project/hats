@@ -14,7 +14,7 @@ This document defines the HAT interface: its contacts, their electrical class an
 The interface has two stages:
 
 1. the **pogo field** on the device-side piece, against flat pads on the HAT (ADR 0001, HCS-014): 20 contacts in a 2 × 10 grid at 2.54 mm (§9.1). This is the interface a HAT designer works with;
-2. on the T1, a **flat cable** from the board to the device-side piece (§9.2). It matters to device and device-side piece designers only.
+2. each device's own path from its board to the device-side piece (§9.2; on the T1 a **flat cable**, the T1 HAT mount). It matters to device and device-side piece designers only.
 
 ## 2. The interface is one USB port
 
@@ -52,10 +52,10 @@ Power on the HAT interface follows **USB Power Delivery** (HCS-030, ADR 0006): p
 
 <!-- generated:power-ratings:start -->
 
-| Rail | Voltage | Direction | Interface rating (continuous) | Interface fault ceiling | Pogo contacts | DF40 contacts (T1) |
-|---|---|---|---|---|---|---|
-| `VBUS` | vSafe5V by default; a USB PD Standard Power Range voltage after a contract | out to a sink HAT, in from a source HAT | 3.0 A either direction, at any negotiated voltage | 4.5 A | 4 | 15 |
-| `GND` (power return) | — | return | 3.0 A | 4.5 A | 4 (+ 5 fence and guard) | 15 (+ 5 pair grounds) |
+| Rail | Voltage | Direction | Interface rating (continuous) | Interface fault ceiling | Pogo contacts |
+|---|---|---|---|---|---|
+| `VBUS` | vSafe5V by default; a USB PD Standard Power Range voltage after a contract | out to a sink HAT, in from a source HAT | 3.0 A either direction, at any negotiated voltage | 4.5 A | 4 |
+| `GND` (power return) | — | return | 3.0 A | 4.5 A | 4 (+ 5 fence and guard) |
 
 <!-- generated:power-ratings:end -->
 
@@ -68,7 +68,6 @@ Power on the HAT interface follows **USB Power Delivery** (HCS-030, ADR 0006): p
 | Contact | Rating | Rail | Continuous per contact | With one contact open | At the fault ceiling | Ceiling, one contact open |
 |---|---|---|---|---|---|---|
 | Pogo (Mill-Max 0965 or Harwin P70-1000045R) | 2 A (both parts) | `VBUS` ×4, return ×4 | 0.75 A (38 %) | 1.00 A (50 %) | 1.13 A (56 %) | 1.50 A (75 %) |
-| DF40 (Hirose catalog 2020, p. 2) | 0.3 A | `VBUS` ×15, `GND` ×15 | 0.20 A (67 %) | — | 0.30 A (100 %) | — |
 
 <!-- generated:power-margins:end -->
 
@@ -86,7 +85,7 @@ Power on the HAT interface follows **USB Power Delivery** (HCS-030, ADR 0006): p
 
 - **Levels** are those USB defines: without PD, USB default (USB 3.x: 150 mA unconfigured, 900 mA configured; USB 2.0 only: 100 / 500 mA) and Type-C Current 1.5 A and 3.0 A at 5 V; with PD, any Standard Power Range contract up to 3.0 A. BC 1.2 is not part of the interface.
 - A device offers on `CC` only what it can supply at that moment, and accepts only what its input path is rated for. A HAT never draws more than its contract. A HAT that needs more than a device offers declares its need in its identity record (§7), and Blackbird OS says clearly what it cannot power (T1-045: never silent).
-- **The T1** sources 5 V at Default and 1.5 A (1.5 A while its main USB-C is not sourcing power: the two share one 5 V budget, board power tree §4.6), and sinks from a source HAT within its input path (board power tree §4.6–§4.7). It does not source 3.0 A or voltages above 5 V. **It accepts 5 V only from a HAT** (board decision, 2026-10-25, RFC 0015): its sink capabilities on the HAT port list vSafe5V alone, because its HAT `VBUS` input path is rated for 5 V: the `VBUS` TVS has a 5 V stand-off and 7.5 V minimum breakdown, the port controller's `CC` pins a 6.0 V absolute maximum, and the input mux turns the HAT input off above 5.60–6.31 V (board BOM v1, lines 41, 45, 65). A source HAT offering higher PD voltages still charges the T1 at 5 V, up to 3.0 A within the T1's input limit.
+- **Each device** states what it sources and sinks on its HAT port, and the parts that limit it, in its own interface data. The T1's are in its HAT mount ([t1 `interfaces/hat-mount/`](https://github.com/opendap-project/t1/tree/main/interfaces/hat-mount), [RFC 0025](https://github.com/opendap-project/rfcs/blob/main/text/0025-the-t1-hat-mount-as-a-t1-interface.md)): it sources 5 V at Default and 1.5 A and accepts 5 V only.
 
 ### 5.3 Duties
 
@@ -196,25 +195,11 @@ Layout rules:
 - The HAT carries a stiffener under its pad area (HCS-014), so its bow over the field is part of that budget, not of the springs' travel.
 - The case drawing sets each contributor and checks the sum (**UNVERIFIED** until it exists).
 
-### 9.2 Flat cable (T1; DF40C-50, 46 usable positions)
+### 9.2 From the device's board to the device-side piece
 
-One Hirose DF40C-50 pair at each end carries signals and power; it has the locking feature that the 100-position size lacks. The board and the device-side piece carry the DF40C-50DS-0.4V(51) receptacle and the cable the DF40C-50DP-0.4V(51) header at each end (board [HAT flat cable](https://github.com/opendap-project/t1/blob/main/board/docs/specs/hat-flat-cable.md) spec). On the T1 the ESD protection of the field (`VBUS` TVS, SuperSpeed, `D±` and `CC` arrays) sits on the device-side piece next to the field, where a discharge enters; none is repeated on the board side of the cable. Numbering follows the Hirose DF40 drawings: contacts 1, 3, 5 … on row A, 2, 4, 6 … on row B (**UNVERIFIED** against the drawing; confirm before the FPC layout). Contacts 1, 2, 49 and 50 are metal fittings and carry nothing (DF40 catalog 2020, p. 10, note 3). The connector is not polarized (p. 10, note 5): both cable ends are keyed mechanically.
+How a device takes the port from its board to the device-side piece (a flat cable, a board-to-board connector, the piece on the board itself) is the device's own interface, not this standard's: it carries the contacts of §4 to the pogo field of §9.1, meets the contact ratings and margins of §5.1 on every contact it adds, keeps the high-speed pairs within the channel the coupon measures (§11), and puts the protection of §5.3 at the field. Each device publishes its contact map with its own data.
 
-| Row A | Signal | Row B | Signal |
-|---|---|---|---|
-| 1 | metal fitting | 2 | metal fitting |
-| 3–31 (odd) | VBUS (×15) | 4–32 (even) | GND (×15) |
-| 33 | GND | 34 | CC |
-| 35 | SSTX+ | 36 | spare |
-| 37 | SSTX− | 38 | spare |
-| 39 | GND | 40 | spare |
-| 41 | SSRX+ | 42 | GND |
-| 43 | SSRX− | 44 | D+ |
-| 45 | GND | 46 | D− |
-| 47 | spare | 48 | GND |
-| 49 | metal fitting | 50 | metal fitting |
-
-Count: power 30 (`VBUS` 15 facing 15 `GND`) + 3 pairs (6) with 5 pair grounds + `CC` = 42 used; 4 spare (8.7 %). Power conductors are sized for 3.0 A continuous and 4.5 A fault (board BOM line 102).
+- **The T1:** a flat cable with a Hirose DF40C-50 at each end, its contact map and its power on the port in the [T1 HAT mount](https://github.com/opendap-project/t1/tree/main/interfaces/hat-mount) ([RFC 0025](https://github.com/opendap-project/rfcs/blob/main/text/0025-the-t1-hat-mount-as-a-t1-interface.md)).
 
 ## 10. Reference HATs on v2
 
@@ -243,11 +228,11 @@ Expected architecture. The reference HATs' requirements name the HAT type only; 
 
 ## 11. Open points
 
-1. **Signal-integrity coupon** (ADR 0004): USB 3 Gen 1 and USB 2.0 through the 2 × 10 field, the device-side piece and, on the T1, the DF40C-50 and the FPC; whether the field needs more grounds. An estimate puts the bare pin pair (Ø 1.50 mm barrels at 2.54 mm) between 72 Ω and 134 Ω differential depending on the housing dielectric, around the 90 Ω target, and the ≈ 4.5 mm path is electrically short at the 2.5 GHz Nyquist but not at its third harmonic (EST).
+1. **Signal-integrity coupon** (ADR 0004): USB 3 Gen 1 and USB 2.0 through the 2 × 10 field, the device-side piece and each device's own path to it (§9.2); whether the field needs more grounds. An estimate puts the bare pin pair (Ø 1.50 mm barrels at 2.54 mm) between 72 Ω and 134 Ω differential depending on the housing dielectric, around the 90 Ω target, and the ≈ 4.5 mm path is electrically short at the 2.5 GHz Nyquist but not at its third harmonic (EST).
 2. **Identity format** (HCS-017 successor): capability UUID, byte layout, vendor request indexes, hash algorithm.
 3. **Remote wakeup** from each device's deep suspend (T1: **UNVERIFIED**).
 4. **Voltage ratings above 5 V** for the pogo parts and the device-side piece (neither part's data gives one).
-5. **DF40 contact numbering** (§9.2) against the Hirose drawing.
+5. **Withdrawn:** the DF40 contact numbering is the T1's (§9.2), an open item of the T1 HAT mount.
 6. **Conformance suite** (toolkit-verify): CC behaviour, VBUS limits and discharge, identity capability, USB compliance of the field.
 7. **HAT pad diameter** and the piece's hard-stop and pad-plane contributors on the case drawing (§9.1).
 
@@ -257,6 +242,6 @@ Expected architecture. The reference HATs' requirements name the HAT type only; 
 - [HAT interface v1](interface-v1.md) (superseded, revision v1.1).
 - USB 3.2, USB 2.0, USB Type-C Cable and Connector, and USB Power Delivery specifications (USB-IF): current advertisement (Default, 1.5 A, 3.0 A), vSafe0V and vSafe5V, attach debounce, power and data role swaps, BOS descriptors and the PLATFORM capability type.
 - Board repository: [BOM v1](https://github.com/opendap-project/t1/blob/main/board/docs/specs/bom.md), [power tree v0](https://github.com/opendap-project/t1/blob/main/board/docs/specs/power-tree.md) (§4.6, §4.7).
-- Parts library: Harwin P70-1000045R (2.0 A, 0.88 N ± 0.29 N, Ø 2.20 mm pad, Ø 1.50 mm barrel), Hirose DF40C-50 (0.3 A per contact, corner metal fittings, lock).
+- Parts library: Harwin P70-1000045R (2.0 A, 0.88 N ± 0.29 N, Ø 2.20 mm pad, Ø 1.50 mm barrel).
 - Mill-Max 0965-0-15-20-80-14-11-0 product data (2 A, working height 1.93–2.54 mm, 30 / 115 gf, 1,000,000 cycles, Ø 1.83 mm land), read 2026-10-22.
 - [RFC 0015](https://github.com/opendap-project/rfcs/blob/main/text/0015-hat-connector-pogo-field-and-usb-c-port-hat.md) (HAT connector and the USB-C port HAT).
