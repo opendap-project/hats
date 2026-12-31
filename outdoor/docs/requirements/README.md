@@ -28,3 +28,4 @@ Requirements for this project.
 - OUT-009: LoRa mesh lives on this HAT, on its own microcontroller and battery, because it has to keep relaying while the device sleeps.
 - OUT-010: cellular serves only where coverage exists; the module is fitted as a population option (board BRD-053) on a socket that every unit carries.
 - OUT-013: the rating of the device with this HAT is the lower of the two; the HAT cannot raise the T1's own rating (T1-017).
+- [RFC 0017](https://github.com/opendap-project/rfcs/blob/main/text/0017-naming-and-topology.md): the Outdoor HAT is the `outdoor/` folder of the hats repository, a HAT being designed.

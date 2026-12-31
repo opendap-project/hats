@@ -34,3 +34,5 @@ Requirements for this project.
 - CAM-013, CAM-014: interface v2 gives a HAT 5 V at up to 1.5 A from the T1. The HAT's power at 4K60 and the heat its case can shed are **UNVERIFIED** until they are measured on the first prototype; the TS1 touch-temperature row of IEC 62368-1 is **UNVERIFIED**.
 - CAM-016: with no transmitter on the HAT, wireless sharing uses the device's own radio and certified antenna.
 - CAM-005: reworded without a product name; the intent is unchanged.
+- [RFC 0003](https://github.com/opendap-project/rfcs/blob/main/text/0003-blackbird-os.md): the HAT's software is a Blackbird OS package (CAM-001, CAM-002).
+- [RFC 0017](https://github.com/opendap-project/rfcs/blob/main/text/0017-naming-and-topology.md): the Camera HAT is the `camera/` folder of the hats repository; its design has started, so it has a folder of its own rather than one under `concepts/`.

@@ -41,4 +41,4 @@ priority = "must"
 status = "draft"
 
 [[block]]
-markdown = ""
+markdown = "\n## Context\n\n- [RFC 0003](https://github.com/opendap-project/rfcs/blob/main/text/0003-blackbird-os.md): the HAT's software is a Blackbird OS package (REC-001, REC-002).\n- [RFC 0014](https://github.com/opendap-project/rfcs/blob/main/text/0014-hat-interface-v2-usb-only.md): the HAT reaches the device only through its USB port (REC-006, REC-007).\n- [RFC 0017](https://github.com/opendap-project/rfcs/blob/main/text/0017-naming-and-topology.md): the HAT is a concept of the hats repository, in `concepts/recorder/`, with no design work yet.\n"
