@@ -1,0 +1,29 @@
+# The HAT interface v2 as an interface record (opendap.interface/v1, RFC 0018): its identity, revision,
+# specification and the three profiles that give its data, each a JSON Schema beside this file.
+schema = "opendap.interface/v1"
+id = "hat-v2"
+name = "OpenDAP HAT interface v2"
+owner = "hats/standard"
+revision = "2.0"
+status = "draft"
+spec = "docs/specs/interface-v2.md"
+
+# The contact field: functions, electrical classes and pogo positions (interface v2 §4, §9.1).
+[[profile]]
+schema = "opendap.hat-contacts/v1"
+file = "contacts.schema.json"
+base = "data"
+data = ["contacts.toml"]
+
+# The power rails, contact ratings and power roles (interface v2 §5).
+[[profile]]
+schema = "opendap.hat-power/v1"
+file = "power.schema.json"
+base = "data"
+data = ["power.toml"]
+
+# The identity record each HAT maker declares (interface v2 §7); kept by the maker, so no data here.
+[[profile]]
+schema = "opendap.hat-identity/v1"
+file = "identity.schema.json"
+base = "declaration"

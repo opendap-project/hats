@@ -31,18 +31,19 @@ repos:
   - repo: local
     hooks:
       # The interface v2 tables are generated from standard/interfaces/hat-v2/ and checked; the generator is tested.
+      # The schemas there are profiles of opendap.interface/v1: the tools package odw, at this tag, resolves their base.
       - id: hat-interface-current
         name: interface v2 tables generated (standard/tools/hat_interface.py render --check)
         entry: sh -c 'cd standard && python tools/hat_interface.py render --check'
         language: python
-        additional_dependencies: ["jsonschema==4.23.0"]
+        additional_dependencies: ["odw @ git+https://github.com/opendap-project/tools@v0.5.64"]
         pass_filenames: false
         files: ^standard/(interfaces/|tools/|docs/specs/interface-v2\.md$)
       - id: hat-interface-tests
         name: hat_interface tests (pytest)
         entry: sh -c 'cd standard && pytest -q tests'
         language: python
-        additional_dependencies: ["jsonschema==4.23.0", "pytest==8.3.3"]
+        additional_dependencies: ["odw @ git+https://github.com/opendap-project/tools@v0.5.64", "pytest==8.3.3"]
         pass_filenames: false
         files: ^standard/(interfaces/|tools/|tests/|docs/specs/interface-v2\.md$)
       - id: requirements-current-standard

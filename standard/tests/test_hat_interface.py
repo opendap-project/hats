@@ -8,6 +8,7 @@ import tomllib
 
 import jsonschema
 import pytest
+from odw import interfaces, schemas
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -20,10 +21,15 @@ TOOL = ROOT / "tools" / "hat_interface.py"
 BLOCKS = ["contact-list", "power-ratings", "power-margins", "power-roles", "pogo-field"]
 
 
-def validator(name):
+def profile(name):
     schema = json.loads((IFACE / f"{name}.schema.json").read_text())
     jsonschema.Draft202012Validator.check_schema(schema)
-    return jsonschema.Draft202012Validator(schema)
+    return schema
+
+
+def errors(name, doc):
+    """The errors of doc against profile `name`, its opendap.interface/v1 base resolved from the pinned tools."""
+    return schemas.errors_against(doc, profile(name))
 
 
 def data(name):
@@ -32,17 +38,35 @@ def data(name):
 
 @pytest.mark.parametrize("name", ["contacts", "power"])
 def test_data_is_valid(name):
-    assert list(validator(name).iter_errors(data(name))) == []
+    assert errors(name, data(name)) == []
 
 
 @pytest.mark.parametrize("path", sorted((FIX / "identity" / "good").glob("*.json")), ids=lambda p: p.stem)
 def test_identity_good(path):
-    assert list(validator("identity").iter_errors(json.loads(path.read_text()))) == []
+    assert errors("identity", json.loads(path.read_text())) == []
 
 
 @pytest.mark.parametrize("path", sorted((FIX / "identity" / "bad").glob("*.json")), ids=lambda p: p.stem)
 def test_identity_bad(path):
-    assert list(validator("identity").iter_errors(json.loads(path.read_text())))
+    assert errors("identity", json.loads(path.read_text()))
+
+
+def test_interface_record_and_profiles_are_valid():  # opendap.interface/v1: record, profiles, data (odw interface check)
+    assert interfaces.check(IFACE) == []
+
+
+@pytest.mark.parametrize("name, base", [("contacts", "data"), ("power", "data"), ("identity", "declaration")])
+def test_each_schema_is_a_profile_of_the_interface_record(name, base):
+    s = profile(name)
+    assert {"$ref": f"{schemas.schema('interface')['$id']}#/$defs/{base}"} in s["allOf"]
+    assert s["unevaluatedProperties"] is False and "additionalProperties" not in s
+
+
+def test_the_base_still_binds_a_profile():  # a key the base requires is refused when it is missing
+    doc = data("contacts")
+    del doc["status"]
+    assert any("'status' is a required property" in e for e in errors("contacts", doc))
+    assert any("'colour' was unexpected" in e for e in errors("contacts", {**data("contacts"), "colour": "red"}))
 
 
 @pytest.mark.parametrize("block", BLOCKS)

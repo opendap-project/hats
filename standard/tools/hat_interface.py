@@ -4,7 +4,8 @@
 The contact list, pogo field, contact ratings, contact margins and power roles of
 docs/specs/interface-v2.md sit between <!-- generated:<block>:start --> and
 <!-- generated:<block>:end --> markers and are generated from interfaces/hat-v2/contacts.toml
-and power.toml, after validating both against their schemas and against each other.
+and power.toml, after validating both against their schemas (profiles of opendap.interface/v1, resolved through
+the tools package odw) and against each other.
 
 The interface rules are functions other tools import (sys.path to this folder, then `import hat_interface`):
 margins() and CONTINUOUS_LIMIT / CEILING_LIMIT (the BRD-049 margin rule), contacts_needed() (the count rule, §5),
@@ -40,15 +41,22 @@ def load(iface):
     return {name: tomllib.loads((iface / f"{name}.toml").read_text()) for name in ("contacts", "power")}
 
 
-def schema_errors(model, iface):
-    import jsonschema
+# The profiles refine opendap.interface/v1, whose bases are resolved from the tools release pinned for the hooks.
+ODW = "odw @ git+https://github.com/opendap-project/tools@v0.5.64"
 
+
+def schema_errors(model, iface):
+    try:
+        from odw import schemas
+    except ImportError:
+        return [error("tool.missing", "the odw package (tools, which holds opendap.interface/v1) is not installed",
+                      "the schemas in interfaces/hat-v2/ are profiles of opendap.interface/v1 and resolve its bases from it",
+                      f"python3 -m pip install '{ODW}'")]
     out = []
     for name, doc in model.items():
         schema = json.loads((iface / f"{name}.schema.json").read_text())
-        for e in jsonschema.Draft202012Validator(schema).iter_errors(doc):
-            where = "/".join(str(p) for p in e.absolute_path) or "(document)"
-            out.append(error("hat-interface.schema", f"{name}.toml {where}: {e.message}",
+        for e in schemas.errors_against(doc, schema):
+            out.append(error("hat-interface.schema", f"{name}.toml {e}",
                              f"fix the data in {iface / name}.toml to match {name}.schema.json", f"$EDITOR {iface / name}.toml"))
     return out
 
