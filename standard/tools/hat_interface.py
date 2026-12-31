@@ -5,10 +5,15 @@ The contact list, pogo field, contact ratings, contact margins and power roles o
 docs/specs/interface-v2.md sit between <!-- generated:<block>:start --> and
 <!-- generated:<block>:end --> markers and are generated from interfaces/hat-v2/contacts.toml
 and power.toml, after validating both against their schemas and against each other.
+
+The interface rules are functions other tools import (sys.path to this folder, then `import hat_interface`):
+margins() and CONTINUOUS_LIMIT / CEILING_LIMIT (the BRD-049 margin rule), contacts_needed() (the count rule, §5),
+field_pairs() and layout_errors() (the layout rules of the pogo field, §9.1).
 """
 import argparse
 import datetime
 import json
+import math
 import pathlib
 import sys
 import tomllib
@@ -64,6 +69,50 @@ def margins(rail, contact):
     return out
 
 
+def contacts_needed(current_a, rating_a):
+    """Count rule (§5): the fewest contacts that carry current_a at or below 70 % of rating_a each, plus one."""
+    share = Fraction(str(current_a)) / (Fraction(str(rating_a)) * CONTINUOUS_LIMIT / 100)
+    return math.ceil(share) + 1
+
+
+def field_pairs(contacts):
+    """The differential pairs, as (positive, negative): each function's pins taken two by two."""
+    return [tuple(f["pins"][i:i + 2]) for f in contacts["function"] if f.get("pairs")
+            for i in range(0, 2 * f["pairs"], 2)]
+
+
+def _neighbours(grid, r, c):
+    return [((rr, cc), grid[rr][cc]) for rr, cc in ((r, c - 1), (r, c + 1), (r - 1, c), (r + 1, c))
+            if 0 <= rr < len(grid) and 0 <= cc < len(grid[rr])]
+
+
+def layout_errors(grid, pairs, quiet=("GND", "VBUS")):
+    """Layout rules (§9.1) on a field given as rows of contact names: pairs in an outer row, in adjacent columns,
+    fenced by GND in the row; only `quiet` contacts beside a pair contact; every VBUS next to a GND."""
+    out, partner = [], {}
+    for a, b in pairs:
+        partner[a], partner[b] = b, a
+    outer = (0, len(grid) - 1)
+    for r, row in enumerate(grid):
+        for c, name in enumerate(row):
+            if name in partner:
+                if r not in outer:
+                    out.append(f"{name} in an inner row")
+                for _, m in _neighbours(grid, r, c):
+                    if m != partner[name] and m not in quiet:
+                        out.append(f"{m} next to {name}")
+            elif name == "VBUS" and "GND" not in [m for _, m in _neighbours(grid, r, c)]:
+                out.append(f"VBUS at row {r + 1}, column {c + 1} has no GND neighbour")
+        for a, b in pairs:
+            if a in row:
+                i = row.index(a)
+                if i + 1 >= len(row) or row[i + 1] != b:
+                    out.append(f"{a}/{b} are not in adjacent columns")
+                elif (row[i - 1] if i else None) != "GND" or (row[i + 2] if i + 2 < len(row) else None) != "GND":
+                    out.append(f"{a}/{b} is not fenced by GND in its row")
+    return out
+
+
 def consistency(model):
     """Errors where the data disagrees with itself: field shape, pins, rail counts and the BRD-049 margins."""
     contacts, power = model["contacts"], model["power"]
@@ -77,6 +126,9 @@ def consistency(model):
         out.append(error("hat-interface.unknown-pin", f"field contact {name} belongs to no function", "add it to a function's pins or fix the field"))
     for name in sorted(pins - set(field)):
         out.append(error("hat-interface.pin-count", f"function pin {name} is not in the field", "place it in the field or remove it"))
+    grid = [row["contacts"] for row in contacts["field"]["row"]]
+    for e in layout_errors(grid, field_pairs(contacts)):
+        out.append(error("hat-interface.layout", e, "follow the layout rules of §9.1"))
     rails = {r["name"]: r for r in power["rail"]}
     for name, rail in rails.items():
         placed = field.count(name)

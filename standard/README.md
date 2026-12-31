@@ -5,7 +5,7 @@ The OpenDAP HAT Standard: the interface between the T1 and its HATs, device side
 ## Layout
 
 - `interfaces/hat-v2/`: the HAT interface v2 as data: `contacts.toml` (functions, electrical classes, pogo field), `power.toml` (rails, contact ratings, power roles) and the JSON Schemas `opendap.hat-contacts/v1`, `opendap.hat-power/v1` and `opendap.hat-identity/v1` (the identity record's fields). The spec's tables are generated from it.
-- `tools/hat_interface.py`: renders those tables into [`docs/specs/interface-v2.md`](docs/specs/interface-v2.md) (`render`), or checks them (`render --check`, `--json`); tested in `tests/`.
+- `tools/hat_interface.py`: renders those tables into [`docs/specs/interface-v2.md`](docs/specs/interface-v2.md) (`render`), or checks them (`render --check`, `--json`); tested in `tests/`. It also checks the field against the layout rules (§9.1), and its rules are functions other tools import: the BRD-049 margin rule (`margins`, `CONTINUOUS_LIMIT`, `CEILING_LIMIT`), the count rule (`contacts_needed`, §5) and the layout rules (`field_pairs`, `layout_errors`).
 - `spec/`
 - `reference-designs/`
 - `compliance/`

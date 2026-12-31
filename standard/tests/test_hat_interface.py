@@ -130,3 +130,51 @@ def test_usage():
     assert run("--help").returncode == 0
     assert run("render", "--bogus").returncode == 2
     assert run("explode").returncode == 2
+
+
+# ---- the rules other tools import (count rule, layout rules: interface v2 §5, §9.1) -------------------------------
+
+FIELD = [["GND", "SSTX+", "SSTX−", "GND", "SSRX+", "SSRX−", "GND", "D+", "D−", "GND"],
+         ["VBUS", "GND", "VBUS", "GND", "VBUS", "GND", "VBUS", "GND", "GND", "CC"]]
+PAIRS = [("SSTX+", "SSTX−"), ("SSRX+", "SSRX−"), ("D+", "D−")]
+
+
+@pytest.mark.parametrize("current, rating, n", [(3.0, 2.0, 4), (2.0, 2.0, 3), (1.0, 2.0, 2), (1.4, 2.0, 2),
+                                                (3.0, 0.3, 16)])
+def test_count_rule(current, rating, n):  # the fewest contacts at <= 70 % plus one (§5)
+    assert hi.contacts_needed(current, rating) == n
+
+
+def test_field_pairs_come_from_the_functions():
+    assert hi.field_pairs(hi.load(ROOT / hi.IFACE)["contacts"]) == PAIRS
+
+
+def test_the_published_field_meets_the_layout_rules():
+    assert hi.layout_errors(FIELD, PAIRS) == []
+    contacts = hi.load(ROOT / hi.IFACE)["contacts"]
+    assert hi.layout_errors([r["contacts"] for r in contacts["field"]["row"]], hi.field_pairs(contacts)) == []
+
+
+@pytest.mark.parametrize("cells, needle", [
+    ({(0, 0): "VBUS", (1, 0): "GND"}, "SSTX+/SSTX− is not fenced by GND"),     # a pair loses its ground
+    ({(0, 2): "GND", (0, 3): "SSTX−"}, "SSTX+/SSTX− are not in adjacent columns"),
+    ({(1, 7): "CC", (1, 9): "GND"}, "CC next to D+"),                          # only GND and VBUS beside a pair contact
+    ({(1, 1): "VBUS", (1, 3): "VBUS"}, "VBUS at row 2, column 3 has no GND neighbour"),
+])
+def test_layout_rules_refuse(cells, needle):
+    grid = [row[:] for row in FIELD]
+    for (r, c), name in cells.items():
+        grid[r][c] = name
+    assert any(needle in e for e in hi.layout_errors(grid, PAIRS)), hi.layout_errors(grid, PAIRS)
+
+
+def test_a_pair_in_an_inner_row_is_refused():
+    grid = [["GND"] * 4, ["GND", "D+", "D−", "GND"], ["GND"] * 4]
+    assert any("D+ in an inner row" in e for e in hi.layout_errors(grid, [("D+", "D−")]))
+
+
+def test_consistency_reports_a_layout_error():
+    model = hi.load(ROOT / hi.IFACE)
+    row = model["contacts"]["field"]["row"][1]["contacts"]
+    row[8], row[9] = row[9], row[8]
+    assert any(e["code"] == "hat-interface.layout" for e in hi.consistency(model))
