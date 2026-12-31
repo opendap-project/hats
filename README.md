@@ -10,7 +10,7 @@ The OpenDAP HAT Standard and the OpenDAP HATs, in one repository:
 | [`outdoor/`](outdoor/README.md) | Outdoor HAT: satellite messaging with SOS, multi-band GNSS, LoRa mesh and its own battery |
 | [`concepts/`](concepts/) | HATs without design work yet: their requirements and concept art (HUB, NAS, oscilloscope, powerbank, recorder, VNA, Wired) |
 
-A concept becomes a folder of its own when its design starts. Each folder keeps its own `docs/` and `REUSE.toml`; the licence texts are in `LICENSES/`. The folders came from the former `hat-standard` and `hat-<name>` repositories with their history ([RFC 0017](https://github.com/opendap-project/rfcs/blob/main/text/0017-naming-and-topology.md)).
+A concept becomes a folder of its own when its design starts. Each folder keeps its own `docs/`; the licence texts are in `LICENSES/`. The folders came from the former `hat-standard` and `hat-<name>` repositories with their history ([RFC 0017](https://github.com/opendap-project/rfcs/blob/main/text/0017-naming-and-topology.md)).
 
 ## Tests
 
@@ -18,4 +18,4 @@ Tests never inherit a hook's `GIT_*` variables: under pre-commit, git exports `G
 
 ## License
 
-This repository follows the [REUSE](https://reuse.software) layout: licence texts in `LICENSES/`, and each folder's `REUSE.toml` maps its paths. Copyright © 2026 The OpenDAP Project.
+This repository follows the [REUSE](https://reuse.software) layout: licence texts in `LICENSES/`, and the root `REUSE.toml` maps every path. Copyright © 2026 The OpenDAP Project.

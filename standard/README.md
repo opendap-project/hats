@@ -14,7 +14,7 @@ The OpenDAP HAT Standard: the interface between the T1 and its HATs, device side
 
 ## License
 
-This repository follows the [REUSE](https://reuse.software) layout: license texts live in `LICENSES/` and `REUSE.toml` maps each path to its license.
+This folder follows the [REUSE](https://reuse.software) layout: license texts live in the root's `LICENSES/` and the root's `REUSE.toml` maps each path to its license.
 
 - Default: **Creative Commons Attribution-ShareAlike 4.0** (`CC-BY-SA-4.0`)
 - `reference-designs/`: **CERN Open Hardware Licence v2 – Weakly Reciprocal** (`CERN-OHL-W-2.0`)
