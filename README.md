@@ -10,7 +10,7 @@ The OpenDAP HAT Standard and the OpenDAP HATs, in one repository:
 | [`outdoor/`](outdoor/README.md) | Outdoor HAT: satellite messaging with SOS, multi-band GNSS, LoRa mesh and its own battery |
 | [`concepts/`](concepts/) | HATs without design work yet: their requirements and concept art (HUB, NAS, oscilloscope, powerbank, recorder, VNA, Wired) |
 
-A concept becomes a folder of its own when its design starts. Each folder keeps its own `docs/`; the licence texts are in `LICENSES/`. The folders came from the former `hat-standard` and `hat-<name>` repositories with their history ([RFC 0017](https://github.com/opendap-project/rfcs/blob/main/text/0017-naming-and-topology.md)).
+A concept becomes a folder of its own when its design starts. A new HAT starts from the HAT template in the [OpenDAP Developer Kit](https://github.com/opendap-project/devkit/tree/main/templates/hat). Each folder keeps its own `docs/`; the licence texts are in `LICENSES/`. The folders came from the former `hat-standard` and `hat-<name>` repositories with their history ([RFC 0017](https://github.com/opendap-project/rfcs/blob/main/text/0017-naming-and-topology.md)).
 
 ## Tests
 
